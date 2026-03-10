@@ -1,0 +1,28 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #22364d;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.text {
+  margin: 0;
+  color: #22364d;
+}
+
+.button {
+  padding: 8px 14px;
+  border: 1px solid #22364d;
+  border-radius: 8px;
+  background-color: #f3f6f9;
+  cursor: pointer;
+}
+
+.button:hover,
+.button:focus {
+  background-color: #e3ebf3;
+}
