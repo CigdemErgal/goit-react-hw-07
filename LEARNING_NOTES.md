@@ -1,105 +1,333 @@
 # Ogrenme Notlari
 
-Bu dosya, proje boyunca uzerinden gectigimiz temel sorularin kisa cevaplarini toplar.
+Bu dosya, proje boyunca sorulan temel sorulari ve kisa cevaplarini toplar. Cevaplari daha kolay akilda tutmak icin restoran, kurye ve buzdolabi benzetmeleri kullanildi.
 
-## 1. Neden `filtersSlice` ayri?
+## 1. `filtersSlice` neden sadece `name` bilgisini tutmali, neden contacts verisiyle ayni slice icinde olmamali?
 
-`filtersSlice` UI state tutar. Arama kutusuna yazilan gecici deger burada bulunur. `contactsSlice` ise backend'den gelen asil veriyi tutar. Bu ayrim sorumluluklari temiz tutar.
+`filtersSlice` arama kutusuna yazilan gecici UI bilgisini tutar. `contactsSlice` ise backend'den gelen asil veriyi tutar.
 
-## 2. Neden backend istegini `filtersSlice` icine koymuyoruz?
+Restoran benzetmesi:
+- `contactsSlice`: Restoranin buzdolabindaki asik yemek stogu
+- `filtersSlice`: Musterinin "ben acisiz istiyorum" notu
 
-Cunku bu slice sadece filtre state'ini yonetir. Backend ile konusma sorumlulugu `contactsOps.js` dosyasindadir.
+Yemek stogu ile siparis notunu ayni rafta tutmak karisiklik yaratir. Bu yuzden ayri tutulur.
 
-## 3. `baseURL` ile endpoint farki nedir?
+## 2. `changeFilter` ne is yapiyor?
 
-- `baseURL`: Ortak kok adres
-- endpoint: Belirli kaynak yolu
+Arama kutusuna yazilan yeni metni Redux state'ine yazar.
 
-Ornek:
+Yani kullanici `a` yazarsa `state.filters.name` degeri `a` olur.
 
-- `baseURL`: `https://example.mockapi.io`
-- endpoint: `/contacts`
+## 3. `selectNameFilter` neden lazim?
 
-## 4. Neden `createAsyncThunk` kullaniyoruz?
+Bilesenlerin store yapisini ezberlemek zorunda kalmamasini saglar.
 
-`createAsyncThunk`, async isteklerin yasam dongusunu standart hale getirir ve otomatik olarak `pending`, `fulfilled`, `rejected` action'larini uretir.
+Direkt her yerde `state.filters.name` yazmak yerine:
 
-## 5. `pending`, `fulfilled`, `rejected` neyi temsil eder?
+```js
+useSelector(selectNameFilter)
+```
+
+yazariz.
+
+Bu daha temiz ve tekrar kullanilabilir bir yapidir.
+
+## 4. `filtersSlice` icine neden backend istegi koymuyoruz?
+
+Cunku bu slice'in gorevi sadece filtre state'ini yonetmektir. Backend ile konusma sorumlulugu `contactsOps.js` dosyasindadir.
+
+Kurye benzetmesi:
+- `filtersSlice`: Siparise yazilan not
+- `contactsOps`: Kuryenin restorana gidip siparisi alip getirmesi
+
+Siparis notu ile kuryenin isi ayni sey degildir.
+
+## 5. Neden `filtersReducer` export etmek zorundayiz? Store icinde ne icin kullanilir?
+
+`store.js` icinde Redux store kurulurken bu reducer kullanilir.
+
+```js
+reducer: {
+  filters: filtersReducer,
+}
+```
+
+Bu olmazsa store, `filters` kismini nasil yonetecegini bilemez.
+
+## 6. `contactsOps.js` neden ayri bir dosya?
+
+API ile konusma mantigi ile state guncelleme mantigini ayirmak icin.
+
+- `contactsOps.js`: GET, POST, DELETE istekleri
+- `contactsSlice.js`: loading, error, items guncelleme
+
+Bu ayrim kodu daha temiz ve bakimi kolay yapar.
+
+## 7. `createAsyncThunk` neden bize fayda sagliyor?
+
+Async istekleri standart hale getirir ve otomatik olarak su action'lari uretir:
+
+- `pending`
+- `fulfilled`
+- `rejected`
+
+Yani HTTP isteginin yasam dongusunu bizim yerimize duzenler.
+
+## 8. `pending / fulfilled / rejected` neyi temsil ediyor?
 
 - `pending`: Istek basladi
-- `fulfilled`: Istek basarili bitti
+- `fulfilled`: Istek basariyla bitti
 - `rejected`: Istek hata ile bitti
 
-## 6. Neden `extraReducers` kullaniyoruz?
+Kurye benzetmesi:
+- `pending`: Kurye yola cikti
+- `fulfilled`: Kurye siparisi teslim etti
+- `rejected`: Kurye siparisi getiremedi
 
-Cunku `fetchContacts`, `addContact` ve `deleteContact` action'lari bu slice'in kendi `reducers` alaninda uretilmiyor. Bunlar `createAsyncThunk` tarafindan disarida uretiliyor.
+## 9. `newContact` neden thunk parametresi?
 
-## 7. Neden `loading` boolean?
+Cunku thunk'in backend'e hangi veriyi gonderecegini bir yerden almasi gerekir.
 
-Istek ya suruyordur ya da surmuyordur. Bu iki durum icin boolean yeterlidir.
+```js
+addContact({ name, number })
+```
 
-## 8. Neden `error` baslangicta `null`?
+Buradaki obje thunk'a parametre olarak gider.
 
-Uygulama ilk acildiginda hata yoktur. Bu nedenle baslangic degeri `null` olur.
+## 10. Neden `axios.post('/contacts', newContact)` yaziyoruz?
 
-## 9. Neden `pending` aninda `error = null` yapariz?
+Cunku yeni bir veriyi `/contacts` koleksiyonuna eklemek istiyoruz.
 
-Yeni bir istek basladiginda eski hata mesajini temizlemek isteriz. Aksi halde onceki hata ekranda gereksiz yere kalabilir.
+Bu:
+- `post`: yeni veri ekle
+- `'/contacts'`: hedef koleksiyon
+- `newContact`: gonderilen veri
 
-## 10. Neden `action.payload` kullaniyoruz?
+anlamina gelir.
 
-Thunk icinde `thunkAPI.rejectWithValue(...)` kullandik. Bu yuzden reducer tarafinda hata bilgisi `action.payload` icinden gelir.
+## 11. Neden `id` uretmiyoruz?
 
-## 11. Neden `selectContacts`, `state.contacts.items` doner?
+Artik veri backend'de saklaniyor. Bu durumda benzersiz `id` uretme isi backend'e aittir.
 
-Cunku `state.contacts` butun slice state'idir. Bunun icinde `items`, `loading` ve `error` vardir. Biz sadece kisi listesini istedigimizde `items` doneriz.
+Restoran benzetmesi:
+Mutfakta siparis numarasini kasanin vermesi gerekir. Musteri kendi siparis numarasini uretmez.
 
-## 12. Neden `selectFilteredContacts` icin `createSelector` kullaniyoruz?
+## 12. `contactsSlice` icinde neden `reducers` yerine `extraReducers` kullanacagiz?
 
-Ayni inputlar degismedigi surece filtreleme sonucu yeniden hesaplanmaz. Boylece `loading` veya `error` degisti diye gereksiz `filter()` calismaz.
+Cunku `fetchContacts`, `addContact` ve `deleteContact` action'lari bu slice'in kendi icinde olusturulmuyor. Bunlar `createAsyncThunk` tarafindan disarida uretiliyor.
 
-## 13. Neden `ContactList` prop almiyor?
+Bu nedenle bunlari `extraReducers` ile yakalariz.
 
-Redux oldugunda ortak veriyi parent'tan child'a surekli tasimak zorunda degiliz. `ContactList`, ihtiyaci olan veriyi store'dan dogrudan okuyabilir.
+## 13. `loading` neden boolean?
 
-## 14. Neden `ContactList` icinde dogrudan `filter()` yapmiyoruz?
+Cunku iki temel durum vardir:
 
-Filtreleme mantigi selector icine tasindi. Boylece bileşen daha sade olur ve memoization kullanilabilir.
+- istek suruyor
+- istek surmuyor
 
-## 15. Neden silme islemi `Contact` bileşeninde?
+Bu iki durum icin `true/false` yeterlidir.
 
-`ContactList` listenin tamamini render eder. `Contact` ise tek kaydin davranisini yonetir. Delete butonu tek oge davranisi oldugu icin burada olmasi daha mantiklidir.
+## 14. `error` neden `null` ile basliyor?
 
-## 16. Neden form inputlari Redux'ta degil?
+Uygulama ilk acildiginda hata yoktur. Bu nedenle baslangicta `null` olur.
 
-Formdaki `name` ve `number` degerleri gecici UI state'tir. Uygulamanin geri kalaninin bunlara surekli ihtiyaci yoktur. Bu nedenle `useState` ile lokal tutulur.
+Hata olursa daha sonra bu alan hata mesaji ile dolar.
 
-## 17. Neden `dispatch(fetchContacts())` yaziyoruz?
+## 15. `selectContacts` neden `state.contacts` degil de `state.contacts.items` donduruyor?
 
-`fetchContacts()` thunk action'ini uretir. `dispatch(...)` ise bunu Redux akisina gonderip calistirir.
+`state.contacts` tum slice state'idir. Bunun icinde:
 
-## 18. `Provider` neden gerekli?
+- `items`
+- `loading`
+- `error`
 
-Redux store'u React component agacina acmak icin gerekir. `useSelector` ve `useDispatch` bu baglanti sayesinde calisir.
+vardir.
 
-## 19. Neden `store` icindeki key adlari onemli?
+Biz sadece kisi listesini istedigimiz icin `items` dondururuz.
 
-Selector'lar state yapisina gore yazarilir. Ornegin `selectNameFilter`, `state.filters.name` bekler. Key adini degistirirsen selector da degismelidir.
+Buzdolabi benzetmesi:
+- `state.contacts`: buzdolabinin tamami
+- `state.contacts.items`: buzdolabindaki yemekler
 
-## 20. Form ile SearchBox farki nedir?
+## 16. `pending` aninda neden `error = null` yapmak iyi bir fikir?
 
-- `ContactForm`: Yeni kisi olusturur
-- `SearchBox`: Mevcut kisiler arasinda filtreleme yapar
+Yeni bir istek basladiginda eski hatayi temizlemek isteriz. Yoksa onceki hata mesaji gereksiz yere ekranda kalabilir.
 
-## 21. Veri akisinin ozeti
+Yani yeni siparis acildiysa eski teslimat sorununu temizlemek mantiklidir.
+
+## 17. `fulfilled` icinde neden `state.items = action.payload` yapiyoruz?
+
+Cunku backend'den gelen guncel kisi listesi `action.payload` icinde gelir.
+
+Ozellikle `fetchContacts` icin bu payload tum listedir. Bu nedenle state'teki `items` bununla guncellenir.
+
+## 18. `rejected` icinde neden `action.payload` kullaniyoruz, `error.message` degil?
+
+Cunku thunk icinde:
+
+```js
+thunkAPI.rejectWithValue(error.message)
+```
+
+kullandik.
+
+Bu nedenle reducer tarafinda hata bilgisi `action.payload` icinden gelir.
+
+## 19. Neden `deleteContact.fulfilled` icinde `items.push(...)` degil de `filter(...)` kullaniyoruz?
+
+Cunku burada yeni bir kisi eklemiyoruz, mevcut listeden bir kisiyi cikariyoruz.
+
+Bu nedenle:
+
+```js
+state.items = state.items.filter(contact => contact.id !== action.payload)
+```
+
+yazariz.
+
+## 20. Neden `createSelector` performans acisindan faydali?
+
+Ayni inputlar degismedigi surece sonucu yeniden hesaplamaz.
+
+Yani:
+- `contacts.items` degismediyse
+- `filters.name` degismediyse
+
+yeniden `filter()` calismaz.
+
+Bu gereksiz hesaplamayi azaltir.
+
+## 21. Eger store icinde key adini `filters` yerine `filter` yapsaydik, `selectNameFilter` neden bozulurdu?
+
+Cunku selector state yapisina gore yazilir.
+
+Eger selector:
+
+```js
+state.filters.name
+```
+
+bekliyorsa, store icinde de key'in `filters` olmasi gerekir.
+
+Adi degisirse selector da degismelidir.
+
+## 22. `Provider`'in `store={store}` prop'u neden gerekli?
+
+Redux store'u React component agacina acmak icin gerekir.
+
+Bu olmazsa:
+- `useSelector`
+- `useDispatch`
+
+calismaz.
+
+## 23. Neden `useEffect` icine `fetchContacts()` degil de `dispatch(fetchContacts())` yaziyoruz?
+
+`fetchContacts()` thunk action'ini olusturur.
+
+`dispatch(fetchContacts())` ise bunu Redux akisina gonderip calistirir.
+
+Kurye benzetmesi:
+- `fetchContacts()`: siparis fiisini hazirlamak
+- `dispatch(...)`: o fisin kuryeye verilmesi
+
+Fis hazir ama kuryeye vermezsen siparis yola cikmaz.
+
+## 24. `SearchBox` neden local `useState` yerine Redux'taki `filters.name` degerini kullanmali?
+
+Cunku filtre degeri uygulamanin baska bir bolumunde de kullaniliyor: `ContactList`.
+
+`SearchBox` yazar, `ContactList` okur.
+
+Bu ortak bilgi oldugu icin Redux'ta tutulmasi mantiklidir.
+
+## 25. Neden `SearchBox` icinden dogrudan filtrelenmis listeyi hesaplamiyoruz?
+
+Cunku `SearchBox`'in gorevi sadece kullanicidan filtre metni almak.
+
+Listeyi hesaplama isi:
+- selector'in
+- ya da liste tarafinin
+
+sorumlulugudur.
+
+Boylece bilesenler daha sade olur.
+
+## 26. Neden `ContactList`'e `contacts` prop'u gondermiyoruz? Redux varken buna neden ihtiyac kalmiyor?
+
+Cunku Redux varken ortak veriyi parent'tan child'a zincirleme tasimak zorunda degiliz.
+
+`ContactList`, ihtiyaci olan veriyi store'dan dogrudan okuyabilir.
+
+Bu, prop drilling'i azaltir.
+
+## 27. Silme islemini neden `ContactList` icinde degil de `Contact` icinde yapmak mantikli?
+
+`ContactList` listenin tamamini render eder.
+
+`Contact` ise tek bir kisinin:
+- gorunumu
+- butonu
+- davranisi
+
+ile ilgilenir.
+
+Delete butonu tek oge davranisi oldugu icin `Contact` icinde olmasi daha mantiklidir.
+
+## 28. Neden form input degerlerini Redux'ta degil de `useState` ile tutmak daha uygun?
+
+Cunku formdaki `name` ve `number` gecici UI state'tir.
+
+Uygulamanin geri kalaninin her tus vurusunda bu veriye ihtiyaci yoktur. Bu nedenle local state daha uygundur.
+
+Restoran benzetmesi:
+- Form alanlari: Ascinin o an tezgaha koydugu malzemeler
+- Redux store: Buzdolabinda saklanan asil stok
+
+Tezgahtaki her seyi aninda buzdolabina koymayiz.
+
+## 29. Neden `loading` ve `error` state'ini `App.jsx` icinde tekrar `useState` ile olusturmuyoruz?
+
+Cunku bu bilgiler zaten Redux state'inde var.
+
+Ayni veriyi hem Redux'ta hem local state'te tutmak iki farkli dogruluk kaynagi olusturur. Bu da karisiklik yaratir.
+
+## 30. Soldaki siyah noktalarin sebebi ne olabilir? `ul/li` default stili mi, yoksa React hatasi mi?
+
+Bu bir React hatasi degil, tarayicinin varsayilan liste stilidir.
+
+`ul` ve `li` kullanildiginda tarayici default olarak madde isareti koyar. Bunu kapatmak icin:
+
+```css
+list-style: none;
+```
+
+yazariz.
+
+## 31. Bu projede veri akisi bastan sona nasil ilerliyor?
 
 1. Uygulama acilir.
 2. `App` icindeki `useEffect`, `dispatch(fetchContacts())` cagirir.
-3. Backend'den gelen kisiler Redux store'a yazilir.
-4. `ContactList`, `selectFilteredContacts` ile store'daki veriyi okur.
-5. Kullanici formu doldurup `Add contact` der.
-6. `addContact` thunk'i backend'e yeni kisiyi yollar.
-7. Basarili olursa yeni kisi store'a eklenir.
-8. Kullanici `Delete` derse `deleteContact` thunk'i backend'den kaydi siler.
-9. Kullanici arama kutusuna yazarsa `filters.name` guncellenir.
-10. `selectFilteredContacts` sadece eslesen kisileri dondurur.
+3. `fetchContacts` thunk'i backend'e gider.
+4. Veri basariyla gelirse `contactsSlice` icindeki `fulfilled` case calisir.
+5. Gelen kisi listesi `state.contacts.items` icine yazilir.
+6. `ContactList`, `selectFilteredContacts` ile bu veriyi store'dan okur.
+7. Kullanici formdan isim ve numara girer.
+8. `dispatch(addContact({ name, number }))` calisir.
+9. Backend yeni kisi olusturur ve geri dondurur.
+10. `addContact.fulfilled` ile yeni kisi listeye eklenir.
+11. Kullanici `Delete` butonuna basar.
+12. `dispatch(deleteContact(contact.id))` calisir.
+13. Backend kaydi siler.
+14. `deleteContact.fulfilled` ile kisi state'ten cikarilir.
+15. Kullanici arama kutusuna yazar.
+16. `changeFilter` action'i `filters.name` degerini gunceller.
+17. `selectFilteredContacts`, kisi listesi ile filtre degerini birlestirir.
+18. Sadece eslesen kisiler ekranda gosterilir.
+
+Kisa restoran ozet benzetmesi:
+- Redux store: Restoranin buzdolabindaki duzenli stok sistemi
+- Thunk: Kuryenin gidip getirip tasidigi siparis akisi
+- Reducer: Mutfakta gelen urune gore stogu guncelleyen duzen
+- Selector: Buzdolabindan sadece gereken urunu secip veren kisi
+- Component: Musterinin gordugu servis alani
