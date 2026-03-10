@@ -1,18 +1,13 @@
-//createSlice ve createSelector import edecegiz
 import { createSlice, createSelector } from "@reduxjs/toolkit";
-//fetchContacts,addContact,deleteContact import edecegiz
 import { fetchContacts, addContact, deleteContact } from "./contactsOps";
-//selectNameFilter import edecegiz
 import { selectNameFilter } from "./filtersSlice";
 
-//initialState olusturuyoruz
 const initialState = {
   items: [],
   loading: false,
   error: null,
 };
 
-//contactsSlice olusturuyoruz
 const contactsSlice = createSlice({
   name: "contacts",
   initialState,
@@ -59,8 +54,6 @@ const contactsSlice = createSlice({
   },
 });
 
-//export ediyoruz
-
 export const selectContacts = (state) => state.contacts.items;
 export const selectLoading = (state) => state.contacts.loading;
 export const selectError = (state) => state.contacts.error;
@@ -68,7 +61,7 @@ export const contactsReducer = contactsSlice.reducer;
 export const selectFilteredContacts = createSelector(
   [selectContacts, selectNameFilter],
   (contacts, nameFilter) =>
-    contacts.filter(contact =>
-      contact.name.toLowerCase().includes(nameFilter.toLowerCase())
-    )
+    contacts.filter((contact) =>
+      contact.name.toLowerCase().includes(nameFilter.toLowerCase()),
+    ),
 );

@@ -1,10 +1,8 @@
-//bu dosyanin gorevi backend ile konuşmak axios kullanmak,createAsyncThunk ile 3 async işlem tanımlamak:
-//fetchContacts,addContact,deleteContact.
 import axios from 'axios';
 import { createAsyncThunk } from '@reduxjs/toolkit';
+
 axios.defaults.baseURL = "https://69afefafc63dd197febaafca.mockapi.io";
 
-//fetchContacts thunkini yazacagiz
 export const fetchContacts = createAsyncThunk(
     'contacts/fetchAll',
     async (_, thunkAPI) => {
@@ -16,8 +14,7 @@ export const fetchContacts = createAsyncThunk(
         }
     }
 );
-//addContact thunkini yazacagiz.BU THUNKN mantigi parametre olarak yeni bir kisi objesi alir ve bu objeyi backend'e gonderir. 
-//Backend'den gelen cevabi da return eder. Eger bir hata olursa, thunkAPI.rejectWithValue ile hatayi yakalar ve geri dondurur.
+
 export const addContact = createAsyncThunk(
     'contacts/addContact',
     async (newContact, thunkAPI) => {
@@ -29,7 +26,7 @@ export const addContact = createAsyncThunk(
         }
     }
 );
-//delete thunk
+
 export const deleteContact = createAsyncThunk(
     'contacts/deleteContact',
     async (contactId, thunkAPI) => {
@@ -41,4 +38,3 @@ export const deleteContact = createAsyncThunk(
         }
     }
 );
-

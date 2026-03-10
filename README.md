@@ -1,16 +1,68 @@
-# React + Vite
+# goit-react-hw-07
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+📒 Kisi rehberi uygulamasi. Proje `Vite`, `React`, `Redux Toolkit`, `React Redux`, `axios` ve `CSS Modules` kullanilarak gelistirildi.
 
-Currently, two official plugins are available:
+## 🔗 Canli Proje
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- GitHub repo: `https://github.com/CigdemErgal/goit-react-hw-07`
+- Vercel linki: `https://goit-react-hw-07-six-green.vercel.app/`
 
-## React Compiler
+## ✨ Ozellikler
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Backend'den kisileri getirme
+- Yeni kisi ekleme
+- Kisi silme
+- Isme gore filtreleme
+- `loading` ve `error` state yonetimi
+- `createSelector` ile memoized filtreleme
 
-## Expanding the ESLint configuration
+## 🛠 Kullanilan Teknolojiler
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- Vite
+- Redux Toolkit
+- React Redux
+- Axios
+- CSS Modules
+
+## 📁 Proje Yapisi
+
+```text
+src/
+  components/
+    Contact/
+    ContactForm/
+    ContactList/
+    SearchBox/
+  redux/
+    contactsOps.js
+    contactsSlice.js
+    filtersSlice.js
+    store.js
+```
+
+## 🧠 Redux Mimarisi
+
+- `contactsOps.js`: Backend istekleri burada tanimlanir.
+- `contactsSlice.js`: Kisi listesi, `loading` ve `error` state'i burada tutulur.
+- `filtersSlice.js`: Arama kutusundaki filtre degeri burada tutulur.
+- `store.js`: Uygulamanin merkezi Redux store kurulumu burada yapilir.
+
+## ▶️ Calistirma
+
+```bash
+npm install
+npm run dev
+```
+
+## ✅ Kontrol
+
+```bash
+npm run lint
+```
+
+## 📝 Ogrenme Notlari
+
+Proje boyunca cikardigim kisa notlar:
+
+- [LEARNING_NOTES.md](/c:/Users/user/OneDrive/Belgeler/GitHub/goit-react-hw-07/LEARNING_NOTES.md)
